@@ -1,0 +1,33 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="page-center">
+  <h2 class="page-title-ar">مرحباً {{ user.prenom_ar }}! 👋</h2>
+  <p class="page-sub-ar">واش باغية تخدمي على النباتات ولا على المنتجات؟</p>
+  <div class="palier-cards">
+    <a href="{{ url_for('femme.selection', palier='plantes') }}"
+       class="palier-card card-plantes"
+       onclick="event.preventDefault(); playAudioThenGo('choisir_plante', this.href);">
+      <div class="palier-icon">🌿</div>
+      <h3>النباتات</h3>
+      <p>Plantes</p>
+      <span class="palier-desc">تخدمي على النباتات والمواد الأولية</span>
+      <span class="btn-palier">اختار ←</span>
+    </a>
+    <a href="{{ url_for('femme.selection', palier='produits') }}"
+       class="palier-card card-produits"
+       onclick="event.preventDefault(); playAudioThenGo('choisir_produit', this.href);">
+      <div class="palier-icon">📦</div>
+      <h3>المنتجات</h3>
+      <p>Produits Finaux</p>
+      <span class="palier-desc">تخدمي على المنتجات الجاهزة</span>
+      <span class="btn-palier">اختار ←</span>
+    </a>
+  </div>
+  <a href="{{ url_for('auth.logout') }}" class="btn-back" onclick="stopAudio()">⬅ رجوع</a>
+</div>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  playAudio('choisir_quoi');
+});
+</script>
+{% endblock %}

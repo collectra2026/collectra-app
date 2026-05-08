@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="ar">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>COLLECTRA — Coopérative Dourmaquite Aghbalou</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/anomalie.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/refonte.css') }}">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+</head>
+<body>
+<header class="header">
+  <div class="header-inner">
+    <img src="{{ url_for('static', filename='logo.png') }}" alt="COLLECTRA" class="logo" onerror="this.style.display='none'">
+    <div>
+      <h1 class="header-title">COLLECTRA</h1>
+      {% if session.get('user') %}
+      <p class="header-sub">{% if session.get('role')=='directrice' %}Espace Directrice — {{ session.user.prenom_fr }}{% else %}أهلاً {{ session.user.prenom_ar }}{% endif %}</p>
+      {% endif %}
+    </div>
+    {% if session.get('user') %}
+    <a href="{{ url_for('auth.logout') }}" class="btn-logout" onclick="stopAudio()">خروج</a>
+    {% endif %}
+  </div>
+</header>
+<main class="main">
+  {% block content %}{% endblock %}
+</main>
+<script src="{{ url_for('static', filename='js/audio.js') }}"></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

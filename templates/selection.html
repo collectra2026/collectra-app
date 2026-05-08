@@ -1,0 +1,42 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="selection-page">
+  <h2 class="page-title-ar">
+    {% if palier=='plantes' %}🌿 اختاري النبتة{% else %}📦 اختاري المنتج{% endif %}
+  </h2>
+  <p class="page-sub-ar">كليكي على الصورة ديال اللي كتخدمي عليه</p>
+
+  <div class="elements-grid">
+    {% for elem in elements %}
+    <a href="{{ url_for('femme.saisie', palier=palier, code=elem.code) }}"
+       class="elem-card"
+       onclick="event.preventDefault(); playAudioThenGo('{{ 'plante' if palier=='plantes' else 'produit' }}_{{ elem.code }}', this.href);">
+      <div class="elem-photo">
+        {% if palier == 'plantes' %}
+          <img src="{{ url_for('static', filename='plantes/' + elem.code + '.jpg') }}"
+               onerror="this.src='{{ url_for('static', filename='plantes/' + elem.code + '.jpeg') }}'; this.onerror=function(){this.style.display='none';this.nextElementSibling.style.display='block'}"
+               alt="{{ elem.nom_ar }}" class="elem-img">
+        {% else %}
+          <img src="{{ url_for('static', filename='produits/' + elem.code + '.png') }}"
+               onerror="this.src='{{ url_for('static', filename='produits/' + elem.code + '.jpg') }}'; this.onerror=function(){this.style.display='none';this.nextElementSibling.style.display='block'}"
+               alt="{{ elem.nom_ar }}" class="elem-img">
+        {% endif %}
+        <span class="elem-emoji-fallback" style="display:none;font-size:52px">{{ elem.emoji }}</span>
+      </div>
+      <p class="elem-ar">{{ elem.nom_ar }}</p>
+      <p class="elem-fr">{{ elem.nom_fr }}</p>
+    </a>
+    {% endfor %}
+  </div>
+
+  <div class="selection-bottom">
+    <a href="{{ url_for('femme.choix_palier') }}" class="btn-back" onclick="stopAudio()">⬅ تغيير الفضاء</a>
+    <a href="{{ url_for('femme.fin_session') }}" class="btn-terminer-sel" onclick="stopAudio()">✅ خلصنا</a>
+  </div>
+</div>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  playAudio('{{ "choisir_plante" if palier=="plantes" else "choisir_produit" }}');
+});
+</script>
+{% endblock %}

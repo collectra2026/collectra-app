@@ -1,0 +1,140 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="accueil-v2">
+
+  <!-- ═══ Logo central officiel COLLECTRA ═══ -->
+  <div class="hero-section">
+    <div class="hero-logo-wrap">
+      <img src="{{ url_for('static', filename='logo.png') }}"
+           alt="COLLECTRA Logo" class="hero-logo">
+    </div>
+    <p class="hero-tagline-fr">Coopérative Doutmaquite Aghbalou</p>
+    <div class="hero-divider"></div>
+    <p class="hero-welcome">مرحبا بك! اختاري الفضاء ديالك</p>
+  </div>
+
+  <!-- ═══ Cartes de choix ═══ -->
+  <div class="accueil-cards-v2">
+    <div class="accueil-card-v2 card-femme-v2" onclick="showFemmes()">
+      <div class="card-v2-icon">👩</div>
+      <h2 class="card-v2-title-ar">فضاء النساء</h2>
+      <p class="card-v2-sub">Espace Femmes</p>
+      <p class="card-v2-desc">تخدمي على النباتات والمنتجات</p>
+      <span class="card-v2-btn">اختاري ←</span>
+    </div>
+
+    <div class="accueil-card-v2 card-dir-v2" onclick="showDir()">
+      <div class="card-v2-icon">👑</div>
+      <h2 class="card-v2-title-ar">فضاء المديرة</h2>
+      <p class="card-v2-sub">Espace Directrice</p>
+      <p class="card-v2-desc">تابعي الإنتاج والإحصائيات</p>
+      <span class="card-v2-btn">Connexion →</span>
+    </div>
+  </div>
+
+  <!-- ═══ Modal Femmes — PLEIN ÉCRAN ═══ -->
+  <div id="modal-femmes" class="modal hidden">
+    <div class="modal-box">
+      <h2 class="modal-title">شكون نتي؟ 👇</h2>
+      <p class="modal-sub">كليكي على اسمك / Cliquez sur votre nom</p>
+      <div class="femmes-grid">
+        {% set femmes = [
+          {"id":"F01","prenom_ar":"فاطمة","prenom_fr":"Fatima"},
+          {"id":"F02","prenom_ar":"خديجة","prenom_fr":"Khadija"},
+          {"id":"F03","prenom_ar":"عائشة","prenom_fr":"Aicha"},
+          {"id":"F04","prenom_ar":"نعيمة","prenom_fr":"Naima"},
+          {"id":"F05","prenom_ar":"سميرة","prenom_fr":"Samira"},
+          {"id":"F06","prenom_ar":"لطيفة","prenom_fr":"Latifa"},
+          {"id":"F07","prenom_ar":"مريم","prenom_fr":"Maryam"},
+          {"id":"F08","prenom_ar":"زهرة","prenom_fr":"Zahra"},
+          {"id":"F09","prenom_ar":"رقية","prenom_fr":"Rokia"},
+          {"id":"F10","prenom_ar":"حليمة","prenom_fr":"Halima"},
+          {"id":"F11","prenom_ar":"أمينة","prenom_fr":"Amina"}
+        ] %}
+        {% for f in femmes %}
+        <form method="post" action="/login_femme" id="form-{{ f.id }}">
+          <input type="hidden" name="femme_id" value="{{ f.id }}">
+          <button type="button" class="btn-femme btn-femme-{{ f.id }}"
+                  onclick="loginFemme('{{ f.id }}','{{ f.prenom_fr|lower }}')">
+            <span class="femme-emoji">👩</span>
+            <span class="femme-ar">{{ f.prenom_ar }}</span>
+            <span class="femme-fr">{{ f.prenom_fr }}</span>
+          </button>
+        </form>
+        {% endfor %}
+      </div>
+      <button class="btn-close" onclick="closeModals()">✕ إغلاق / Fermer</button>
+    </div>
+  </div>
+
+  <!-- ═══ Modal Directrice ═══ -->
+  <div id="modal-dir" class="modal hidden">
+    <div class="modal-box modal-dir-box">
+      <div class="dir-icon">👑</div>
+      <h2 class="modal-title">Espace Directrice</h2>
+      <p style="color:#64748B;margin:8px 0 24px;font-size:14px">Entrez votre mot de passe pour continuer</p>
+      <form method="post" action="/login_directrice">
+        <input type="password" name="password" placeholder="Mot de passe..."
+               class="input-pwd" autofocus>
+        <button type="submit" class="btn-dir-login">Se connecter →</button>
+      </form>
+      <button class="btn-close" onclick="closeModals()">Annuler</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// AUDIO : sur la page d'accueil, on joue UNIQUEMENT 'accueil' (bienvenue)
+// L'audio 'qui_es_tu' est déplacé : il jouera quand on clique sur "Espace Femmes"
+// pour que ça corresponde au moment où la femme voit la liste des prénoms.
+document.addEventListener('DOMContentLoaded', () => {
+  playAudio('accueil');
+});
+
+// LOGIN FEMME : on JOUE l'audio bonjour_xxx puis on soumet le formulaire
+async function loginFemme(femmeId, prenomFr) {
+  const btns = document.querySelectorAll('.btn-femme');
+  btns.forEach(b => b.style.pointerEvents = 'none');
+  // Effet visuel immédiat sur la carte cliquée
+  const clickedBtn = document.querySelector('.btn-femme-' + femmeId);
+  if (clickedBtn) {
+    clickedBtn.style.background = 'linear-gradient(135deg, #2563EB, #3B82F6)';
+    clickedBtn.style.color = '#fff';
+    clickedBtn.style.transform = 'scale(1.05)';
+  }
+  await playAudioAndWait('bonjour_' + prenomFr);
+  document.getElementById('form-' + femmeId).submit();
+}
+
+// ⚡ NOUVEAU : on joue 'qui_es_tu' SEULEMENT à l'ouverture de la modal
+function showFemmes() {
+  stopAudio();   // coupe 'accueil' s'il joue encore
+  document.getElementById('modal-femmes').classList.remove('hidden');
+  // Petit délai pour laisser la modal apparaître visuellement avant l'audio
+  setTimeout(() => playAudio('qui_es_tu'), 300);
+}
+
+function showDir() {
+  stopAudio();
+  document.getElementById('modal-dir').classList.remove('hidden');
+}
+
+function closeModals() {
+  stopAudio();   // coupe l'audio 'qui_es_tu' si la femme ferme la modal
+  document.getElementById('modal-femmes').classList.add('hidden');
+  document.getElementById('modal-dir').classList.add('hidden');
+}
+
+// Fermer modal en cliquant à côté
+document.addEventListener('click', (e) => {
+  if (e.target.id === 'modal-femmes' || e.target.id === 'modal-dir') {
+    closeModals();
+  }
+});
+
+// Echap pour fermer
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') closeModals();
+});
+</script>
+{% endblock %}

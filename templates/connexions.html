@@ -1,0 +1,25 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="journal-page" dir="ltr">
+  <div class="page-header">
+    <a href="{{ url_for('directrice.dashboard') }}" class="btn-back-dir">← Retour</a>
+    <h2>🔗 Historique connexions</h2>
+  </div>
+  <div class="table-container">
+    <table class="data-table">
+      <thead><tr><th>Date</th><th>Heure</th><th>Nom AR</th><th>Nom FR</th><th>Action</th></tr></thead>
+      <tbody>
+        {% for c in connexions|reverse %}
+        <tr>
+          <td>{{ c.date[:10] }}</td>
+          <td>{{ c.date[11:16] }}</td>
+          <td>{{ c.prenom_ar }}</td>
+          <td>{{ c.prenom_fr }}</td>
+          <td>{{ c.action }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

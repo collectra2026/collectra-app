@@ -1,0 +1,25 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="page-center">
+  <div class="fin-card">
+    <div style="font-size:64px">🎉</div>
+    <h2 class="fin-title">شكراً {{ user.prenom_ar }}!</h2>
+    <p class="fin-sub">تسجلنا {{ saisies|length }} معلومة اليوم</p>
+    {% if saisies %}
+    <div class="fin-resume">
+      <p class="fin-resume-title">ملخص العمل ديالك :</p>
+      {% for s in saisies[-10:] %}
+      <div class="fin-item {% if s.anomalie %}fin-anomalie{% endif %}">
+        {% if s.anomalie %}⚠️{% else %}✔{% endif %}
+        {{ s.element_nom_ar }} — {{ s.valeur }} {{ s.unite }}
+      </div>
+      {% endfor %}
+    </div>
+    {% endif %}
+    <a href="{{ url_for('auth.index') }}" class="btn-home">🏠 رجوع للبداية</a>
+  </div>
+</div>
+<script>
+document.addEventListener('DOMContentLoaded', () => playAudio('fin_session'));
+</script>
+{% endblock %}

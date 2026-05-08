@@ -1,0 +1,62 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="journal-page" dir="ltr">
+  <div class="page-header">
+    <a href="{{ url_for('directrice.dashboard') }}" class="btn-back-dir">← Retour</a>
+    <h2>📋 Journal d'activité</h2>
+  </div>
+
+  {# Compteur des anomalies en haut du journal #}
+  {% set nb_anom = saisies | selectattr('anomalie') | list | length %}
+  {% if nb_anom > 0 %}
+  <div class="alert-anomalies" style="margin: 0 16px 16px;">
+    <div class="alert-anomalies-icon">⚠️</div>
+    <div class="alert-anomalies-content">
+      <p class="alert-anomalies-title">
+        {{ nb_anom }} anomalie{% if nb_anom > 1 %}s{% endif %} dans le journal
+      </p>
+      <p class="alert-anomalies-text">
+        Les lignes en rouge indiquent les saisies où la valeur ne correspond pas à la recette.
+      </p>
+    </div>
+  </div>
+  {% endif %}
+
+  <div class="table-container">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Date</th><th>Heure</th><th>Femme</th><th>Palier</th>
+          <th>Élément</th><th>Question</th>
+          <th>Valeur saisie</th><th>Recette</th><th>Statut</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for s in saisies|reverse %}
+        <tr class="{% if s.anomalie %}row-anomalie{% endif %}">
+          <td>{{ s.date[:10] }}</td>
+          <td>{{ s.date[11:16] }}</td>
+          <td>{{ s.prenom_ar }}</td>
+          <td>{{ s.palier }}</td>
+          <td>{{ s.element_nom_ar }}</td>
+          <td>{{ s.question_fr[:30] }}</td>
+          <td>
+            <strong style="{% if s.anomalie %}color:#C0392B{% else %}color:#27AE60{% endif %}">
+              {{ s.valeur }} {{ s.unite }}
+            </strong>
+          </td>
+          <td>{{ s.qte_recette or '—' }}</td>
+          <td>
+            {% if s.anomalie %}
+              <span class="badge-anomalie">⚠️ Anomalie</span>
+            {% else %}
+              <span class="badge-ok">✅ OK</span>
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

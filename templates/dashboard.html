@@ -1,0 +1,414 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="dashboard-v2">
+
+  <!-- ═══ En-tête salutation premium ═══ -->
+  <div class="dash-v2-greeting">
+    <div class="dash-greet-content">
+      <div class="dash-greet-crown">👑</div>
+      <div class="dash-greet-text">
+        <h1>Bienvenue, {{ user.prenom_fr }}</h1>
+        <p class="dash-date">📅 {{ date }}</p>
+      </div>
+      <div class="dash-greet-quick">
+        <div class="dash-greet-quick-num">{{ nb_saisies }}</div>
+        <div class="dash-greet-quick-lbl">Saisies aujourd'hui</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ Bannière anomalies ═══ -->
+  {% if nb_anomalies > 0 %}
+  <div class="dash-v2-alert">
+    <div class="dash-v2-alert-icon">⚠️</div>
+    <div class="dash-v2-alert-content">
+      <div class="dash-v2-alert-title">
+        {{ nb_anomalies }} anomalie{% if nb_anomalies > 1 %}s{% endif %} détectée{% if nb_anomalies > 1 %}s{% endif %} aujourd'hui
+      </div>
+      <div class="dash-v2-alert-text">
+        {% if nb_anomalies > 1 %}Plusieurs femmes ont saisi des valeurs différentes de la recette.
+        {% else %}Une femme a saisi une valeur différente de la recette.{% endif %}
+        Consultez le journal pour les détails.
+      </div>
+    </div>
+    <a href="{{ url_for('directrice.journal') }}" class="dash-v2-alert-btn">📋 Voir le journal</a>
+  </div>
+  {% endif %}
+
+  <!-- ═══ Statistiques clés ═══ -->
+  <h2 class="dash-v2-section-title">Statistiques du jour</h2>
+  <div class="dash-v2-stats">
+    <div class="dash-v2-stat stat-green">
+      <div class="dash-v2-stat-icon">🌿</div>
+      <div class="dash-v2-stat-num">{{ nb_plantes }}</div>
+      <div class="dash-v2-stat-lbl">Saisies plantes</div>
+    </div>
+    <div class="dash-v2-stat stat-purple">
+      <div class="dash-v2-stat-icon">📦</div>
+      <div class="dash-v2-stat-num">{{ nb_produits }}</div>
+      <div class="dash-v2-stat-lbl">Saisies produits</div>
+    </div>
+    <div class="dash-v2-stat stat-cyan">
+      <div class="dash-v2-stat-icon">👩</div>
+      <div class="dash-v2-stat-num">{{ nb_femmes }}</div>
+      <div class="dash-v2-stat-lbl">Femmes actives</div>
+    </div>
+    <div class="dash-v2-stat stat-red">
+      <div class="dash-v2-stat-icon">⚠️</div>
+      <div class="dash-v2-stat-num">{{ nb_anomalies }}</div>
+      <div class="dash-v2-stat-lbl">Anomalies du jour</div>
+    </div>
+    <div class="dash-v2-stat stat-gold">
+      <div class="dash-v2-stat-icon">🔗</div>
+      <div class="dash-v2-stat-num">{{ nb_connexions }}</div>
+      <div class="dash-v2-stat-lbl">Connexions totales</div>
+    </div>
+    <div class="dash-v2-stat stat-blue">
+      <div class="dash-v2-stat-icon">📝</div>
+      <div class="dash-v2-stat-num">{{ nb_total }}</div>
+      <div class="dash-v2-stat-lbl">Total saisies</div>
+    </div>
+  </div>
+
+  <!-- ═══ Section graphiques (courbe + donut) ═══ -->
+  <h2 class="dash-v2-section-title">Analyse visuelle</h2>
+  <div class="dash-charts-row">
+
+    <!-- ─── Courbe : 7 derniers jours ─── -->
+    <div class="dash-chart-card">
+      <div class="dash-chart-header">
+        <div class="dash-chart-title">
+          <div class="dash-chart-icon">📈</div>
+          Évolution des saisies (7 derniers jours)
+        </div>
+        <div class="dash-chart-badge">Total : {{ jours_data|sum }}</div>
+      </div>
+      <div class="chart-canvas-wrap">
+        <canvas id="chart-evolution"></canvas>
+      </div>
+    </div>
+
+    <!-- ─── Donut : Plantes vs Produits ─── -->
+    <div class="dash-chart-card">
+      <div class="dash-chart-header">
+        <div class="dash-chart-title">
+          <div class="dash-chart-icon">🍩</div>
+          Répartition
+        </div>
+      </div>
+      <div class="chart-canvas-wrap" style="height:220px">
+        <canvas id="chart-repartition"></canvas>
+        <div class="donut-center">
+          <div class="donut-center-num">{{ nb_plantes_total + nb_produits_total }}</div>
+          <div class="donut-center-lbl">Total</div>
+        </div>
+      </div>
+      <div class="chart-legend-custom">
+        <div class="chart-legend-row">
+          <div class="chart-legend-dot" style="background:#10B981"></div>
+          <div class="chart-legend-name">🌿 Plantes</div>
+          <div class="chart-legend-val">{{ nb_plantes_total }}</div>
+        </div>
+        <div class="chart-legend-row">
+          <div class="chart-legend-dot" style="background:#2563EB"></div>
+          <div class="chart-legend-name">📦 Produits</div>
+          <div class="chart-legend-val">{{ nb_produits_total }}</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ Section graphiques 2 (barres + top femmes) ═══ -->
+  <div class="dash-charts-row">
+
+    <!-- ─── Histogramme : Top 5 plantes ─── -->
+    <div class="dash-chart-card">
+      <div class="dash-chart-header">
+        <div class="dash-chart-title">
+          <div class="dash-chart-icon">📊</div>
+          Top 5 plantes les plus utilisées
+        </div>
+      </div>
+      <div class="chart-canvas-wrap">
+        <canvas id="chart-plantes"></canvas>
+      </div>
+    </div>
+
+    <!-- ─── Top 5 femmes ─── -->
+    <div class="dash-chart-card">
+      <div class="dash-chart-header">
+        <div class="dash-chart-title">
+          <div class="dash-chart-icon">🏆</div>
+          Top femmes
+        </div>
+      </div>
+      <div class="top-femmes-list">
+        {% for f in top_femmes %}
+        <div class="top-femme-item">
+          <div class="top-femme-rank">{{ loop.index }}</div>
+          <div class="top-femme-info">
+            <div class="top-femme-name">{{ f.nom }}</div>
+            <div class="top-femme-name-ar">{{ f.ar }}</div>
+          </div>
+          <div class="top-femme-bar-wrap">
+            <div class="top-femme-bar" style="width: {{ f.pct }}%; animation-delay: {{ loop.index0 * 0.1 }}s"></div>
+          </div>
+          <div class="top-femme-count">{{ f.count }}</div>
+        </div>
+        {% else %}
+        <p style="text-align:center;color:#64748B;padding:20px">Pas encore de saisies</p>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ Dernière saisie ═══ -->
+  {% if derniere %}
+  <div class="dash-v2-recent">
+    <div class="dash-v2-recent-pulse"></div>
+    <div>
+      <strong>Dernière saisie</strong> — {{ derniere.prenom_fr }} a renseigné
+      <strong>{{ derniere.element_nom_fr }}</strong>
+      à {{ derniere.date[11:16] }}
+    </div>
+  </div>
+  {% endif %}
+
+  <!-- ═══ Actions rapides ═══ -->
+  <h2 class="dash-v2-section-title">Actions rapides</h2>
+  <div class="dash-v2-actions">
+    <a href="{{ url_for('directrice.journal') }}" class="dash-v2-action action-blue" onclick="stopAudio()">
+      <div class="dash-v2-action-icon">📋</div>
+      <h3>Journal d'activité</h3>
+      <p>Consulter toutes les saisies enregistrées</p>
+      <span class="dash-v2-action-arrow">→</span>
+    </a>
+    <a href="{{ url_for('directrice.connexions') }}" class="dash-v2-action action-cyan" onclick="stopAudio()">
+      <div class="dash-v2-action-icon">👥</div>
+      <h3>Connexions femmes</h3>
+      <p>Historique des sessions de travail</p>
+      <span class="dash-v2-action-arrow">→</span>
+    </a>
+    <a href="{{ url_for('directrice.export_excel') }}" class="dash-v2-action action-green"
+       onclick="stopAudio(); playAudio('export_ok')">
+      <div class="dash-v2-action-icon">📥</div>
+      <h3>Exporter Excel</h3>
+      <p>Télécharger le rapport complet</p>
+      <span class="dash-v2-action-arrow">→</span>
+    </a>
+    <a href="{{ url_for('auth.logout') }}" class="dash-v2-action action-gray" onclick="stopAudio()">
+      <div class="dash-v2-action-icon">🚪</div>
+      <h3>Déconnexion</h3>
+      <p>Quitter l'espace directrice</p>
+      <span class="dash-v2-action-arrow">→</span>
+    </a>
+  </div>
+</div>
+
+<script>
+// Audio de bienvenue
+document.addEventListener('DOMContentLoaded', () => {
+  playAudio('bienvenue_dir');
+  initCharts();
+});
+
+// ═══════════════════════════════════════════════
+// GRAPHIQUES Chart.js avec animations
+// ═══════════════════════════════════════════════
+function initCharts() {
+  if (typeof Chart === 'undefined') {
+    console.warn('Chart.js non chargé');
+    return;
+  }
+
+  // Configuration globale
+  Chart.defaults.font.family = "'Segoe UI', system-ui, sans-serif";
+  Chart.defaults.color = '#334155';
+  Chart.defaults.borderColor = '#E2E8F0';
+
+  // ─── 1) Courbe d'évolution ───
+  const ctx1 = document.getElementById('chart-evolution');
+  if (ctx1) {
+    const grad = ctx1.getContext('2d').createLinearGradient(0, 0, 0, 280);
+    grad.addColorStop(0, 'rgba(37, 99, 235, 0.4)');
+    grad.addColorStop(1, 'rgba(37, 99, 235, 0)');
+
+    new Chart(ctx1, {
+      type: 'line',
+      data: {
+        labels: {{ jours_labels|tojson }},
+        datasets: [
+          {
+            label: 'Saisies',
+            data: {{ jours_data|tojson }},
+            borderColor: '#2563EB',
+            backgroundColor: grad,
+            borderWidth: 3,
+            fill: true,
+            tension: 0.4,
+            pointBackgroundColor: '#2563EB',
+            pointBorderColor: '#fff',
+            pointBorderWidth: 2,
+            pointRadius: 5,
+            pointHoverRadius: 8,
+          },
+          {
+            label: 'Anomalies',
+            data: {{ jours_anom|tojson }},
+            borderColor: '#EF4444',
+            backgroundColor: 'rgba(239, 68, 68, 0.1)',
+            borderWidth: 2,
+            fill: false,
+            tension: 0.4,
+            pointBackgroundColor: '#EF4444',
+            pointBorderColor: '#fff',
+            pointBorderWidth: 2,
+            pointRadius: 4,
+            pointHoverRadius: 7,
+            borderDash: [5, 5],
+          }
+        ]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        animation: {
+          duration: 1400,
+          easing: 'easeOutQuart'
+        },
+        plugins: {
+          legend: {
+            display: true,
+            position: 'top',
+            align: 'end',
+            labels: {
+              boxWidth: 12,
+              boxHeight: 12,
+              padding: 16,
+              font: { size: 13, weight: '600' }
+            }
+          },
+          tooltip: {
+            backgroundColor: '#0F172A',
+            titleColor: '#fff',
+            bodyColor: '#fff',
+            padding: 14,
+            cornerRadius: 10,
+            displayColors: true,
+            titleFont: { size: 13, weight: '700' },
+            bodyFont: { size: 13 }
+          }
+        },
+        scales: {
+          y: {
+            beginAtZero: true,
+            ticks: { stepSize: 1, color: '#64748B' },
+            grid: { color: 'rgba(226, 232, 240, 0.5)' }
+          },
+          x: {
+            ticks: { color: '#64748B' },
+            grid: { display: false }
+          }
+        }
+      }
+    });
+  }
+
+  // ─── 2) Donut Plantes vs Produits ───
+  const ctx2 = document.getElementById('chart-repartition');
+  if (ctx2) {
+    new Chart(ctx2, {
+      type: 'doughnut',
+      data: {
+        labels: ['Plantes', 'Produits'],
+        datasets: [{
+          data: [{{ nb_plantes_total }}, {{ nb_produits_total }}],
+          backgroundColor: ['#10B981', '#2563EB'],
+          borderWidth: 0,
+          hoverOffset: 12,
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        cutout: '72%',
+        animation: {
+          animateRotate: true,
+          animateScale: true,
+          duration: 1400,
+          easing: 'easeOutQuart'
+        },
+        plugins: {
+          legend: { display: false },
+          tooltip: {
+            backgroundColor: '#0F172A',
+            titleColor: '#fff',
+            bodyColor: '#fff',
+            padding: 12,
+            cornerRadius: 10
+          }
+        }
+      }
+    });
+  }
+
+  // ─── 3) Histogramme Top plantes ───
+  const ctx3 = document.getElementById('chart-plantes');
+  if (ctx3) {
+    new Chart(ctx3, {
+      type: 'bar',
+      data: {
+        labels: {{ top_plantes_labels|tojson }},
+        datasets: [{
+          label: 'Utilisations',
+          data: {{ top_plantes_data|tojson }},
+          backgroundColor: [
+            'rgba(37, 99, 235, 0.85)',
+            'rgba(59, 130, 246, 0.85)',
+            'rgba(96, 165, 250, 0.85)',
+            'rgba(6, 182, 212, 0.85)',
+            'rgba(103, 232, 249, 0.85)'
+          ],
+          borderColor: [
+            '#2563EB', '#3B82F6', '#60A5FA', '#06B6D4', '#67E8F9'
+          ],
+          borderWidth: 2,
+          borderRadius: 10,
+          borderSkipped: false,
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        animation: {
+          duration: 1400,
+          easing: 'easeOutQuart',
+          delay: (ctx) => ctx.type === 'data' ? ctx.dataIndex * 100 : 0
+        },
+        plugins: {
+          legend: { display: false },
+          tooltip: {
+            backgroundColor: '#0F172A',
+            titleColor: '#fff',
+            bodyColor: '#fff',
+            padding: 12,
+            cornerRadius: 10
+          }
+        },
+        scales: {
+          y: {
+            beginAtZero: true,
+            ticks: { stepSize: 1, color: '#64748B' },
+            grid: { color: 'rgba(226, 232, 240, 0.5)' }
+          },
+          x: {
+            ticks: { color: '#64748B', font: { size: 11 } },
+            grid: { display: false }
+          }
+        }
+      }
+    });
+  }
+}
+</script>
+{% endblock %}

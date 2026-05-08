@@ -1,0 +1,17 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="saisie-page" id="saisie-app"
+     data-palier="{{ palier }}"
+     data-element='{{ element | tojson }}'
+     data-questions='{{ questions | tojson }}'>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/saisie.js') }}"></script>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  SaisieApp.init({{ questions | tojson }}, {{ element | tojson }}, '{{ palier }}');
+});
+</script>
+{% endblock %}

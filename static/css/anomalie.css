@@ -1,0 +1,237 @@
+/* ═══════════════════════════════════════════════
+   COLLECTRA — Styles pour modal d'anomalie
+   ═══════════════════════════════════════════════ */
+
+.modal-anomalie {
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: rgba(0, 0, 0, 0.55);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 9999;
+    animation: fadeIn 0.25s ease;
+}
+
+.modal-anomalie.hidden {
+    display: none;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+@keyframes slideUp {
+    from { transform: translateY(40px); opacity: 0; }
+    to { transform: translateY(0); opacity: 1; }
+}
+
+@keyframes pulseWarning {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.08); }
+}
+
+.modal-anomalie-box {
+    background: #fff;
+    border-radius: 24px;
+    padding: 32px 28px;
+    max-width: 560px;
+    width: 90%;
+    box-shadow: 0 24px 60px rgba(231, 76, 60, 0.35);
+    border: 4px solid #E74C3C;
+    text-align: center;
+    animation: slideUp 0.35s ease;
+    direction: rtl;
+}
+
+.modal-anomalie-icon {
+    font-size: 72px;
+    margin-bottom: 12px;
+    animation: pulseWarning 1.2s ease infinite;
+}
+
+.modal-anomalie-title {
+    color: #E74C3C;
+    font-size: 28px;
+    font-weight: 800;
+    margin: 0 0 8px;
+}
+
+.modal-anomalie-sub {
+    color: #7A8BB0;
+    font-size: 14px;
+    margin: 0 0 24px;
+    direction: ltr;
+}
+
+/* ─── Comparaison "attendu vs saisi" ─── */
+.modal-anomalie-compare {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    margin: 20px 0 24px;
+}
+
+.compare-item {
+    flex: 1;
+    padding: 18px 12px;
+    border-radius: 16px;
+    border: 2px solid;
+}
+
+.compare-attendu {
+    background: #EAF7EC;
+    border-color: #27AE60;
+}
+
+.compare-saisi {
+    background: #FFEAEA;
+    border-color: #E74C3C;
+}
+
+.compare-label {
+    font-size: 14px;
+    color: #555;
+    margin-bottom: 6px;
+    font-weight: 600;
+}
+
+.compare-attendu .compare-label { color: #27AE60; }
+.compare-saisi .compare-label { color: #E74C3C; }
+
+.compare-val {
+    font-size: 32px;
+    font-weight: 800;
+    color: #222;
+}
+
+.compare-attendu .compare-val { color: #27AE60; }
+.compare-saisi .compare-val { color: #E74C3C; }
+
+.compare-vs {
+    font-size: 32px;
+    color: #E74C3C;
+    font-weight: 800;
+}
+
+/* ─── Question ─── */
+.modal-anomalie-question {
+    font-size: 20px;
+    color: #333;
+    font-weight: 700;
+    margin: 16px 0 24px;
+}
+
+/* ─── Boutons ─── */
+.modal-anomalie-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+}
+
+.btn-modal {
+    padding: 18px 14px;
+    border: none;
+    border-radius: 14px;
+    font-size: 18px;
+    font-weight: 700;
+    cursor: pointer;
+    color: #fff;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    transition: all 0.15s ease;
+}
+
+.btn-modal:hover {
+    filter: brightness(1.08);
+    transform: translateY(-2px);
+}
+
+.btn-modal:active { transform: translateY(0); }
+
+.btn-modal-corriger {
+    background: #F39C12;
+}
+
+.btn-modal-confirmer {
+    background: #95A5A6;
+}
+
+.btn-modal .btn-sub {
+    font-size: 12px;
+    opacity: 0.85;
+    font-weight: 500;
+    direction: ltr;
+}
+
+/* ─── Responsive ─── */
+@media (max-width: 600px) {
+    .modal-anomalie-box {
+        padding: 24px 18px;
+    }
+    .modal-anomalie-title { font-size: 22px; }
+    .modal-anomalie-icon { font-size: 56px; }
+    .compare-val { font-size: 24px; }
+    .modal-anomalie-actions {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* ═══════════════════════════════════════════════
+   COLLECTRA — Bannière d'alerte anomalies dashboard
+   ═══════════════════════════════════════════════ */
+
+.alert-anomalies {
+    background: linear-gradient(135deg, #FFEAEA 0%, #FFD4D4 100%);
+    border: 3px solid #E74C3C;
+    border-radius: 16px;
+    padding: 18px 22px;
+    margin: 0 0 20px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    box-shadow: 0 6px 18px rgba(231, 76, 60, 0.18);
+}
+
+.alert-anomalies-icon {
+    font-size: 42px;
+    animation: pulseWarning 1.6s ease infinite;
+}
+
+.alert-anomalies-content {
+    flex: 1;
+}
+
+.alert-anomalies-title {
+    color: #C0392B;
+    font-size: 18px;
+    font-weight: 800;
+    margin: 0 0 4px;
+}
+
+.alert-anomalies-text {
+    color: #7B2D2D;
+    font-size: 14px;
+    margin: 0;
+}
+
+.alert-anomalies-link {
+    background: #E74C3C;
+    color: #fff;
+    padding: 10px 18px;
+    border-radius: 10px;
+    text-decoration: none;
+    font-weight: 700;
+    font-size: 14px;
+    white-space: nowrap;
+    transition: all 0.15s ease;
+}
+
+.alert-anomalies-link:hover {
+    background: #C0392B;
+    transform: translateY(-1px);
+}
